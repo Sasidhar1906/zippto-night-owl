@@ -13,6 +13,26 @@ Zippto, a 10-minute grocery app, launched midnight to 4 AM delivery in four citi
 - **Free delivery lifted night orders by 14.85% per user, but the effect faded** from 37% in week 1 to about 0% in week 8, at ₹129 of lost margin per extra order.
 - **No sign of a daytime habit.** 85.72% of night customers order at night again, but they do not order more by day.
 
+**What could change this:** the cost sheet charges Zippto only 22% of each discount. If Zippto pays all of it, the plan ends at −₹0.81 lakh and Mumbai should be paused too. If every refund is a full loss, it ends at −₹1.73 lakh. Pausing Gurugram and Hyderabad is right in every case tested.
+
+## The dashboard
+
+Ten pages, with filters for city, week, time of day (night or day), hour band and experiment group.
+
+![Executive overview: the recommendation, key numbers, weekly margin and night result by city](docs/images/overview.png)
+
+**Does the free-delivery effect last?** (Experiment page)
+
+![Line chart: the lift in night orders falls from 37% in week 1 to 0% in week 8](docs/images/effect_by_week.png)
+
+**Could the experiment be wrong?** (Experiment page)
+
+![Table of seven possible problems, how likely each is, and what the data shows](docs/images/could_it_be_wrong.png)
+
+**What would change the result?** (Unit economics page)
+
+![Table comparing three options under the agreed formula, full refund loss, full discount cost, and both](docs/images/what_would_change.png)
+
 ## Run it
 
 Python 3.13:
@@ -62,6 +82,10 @@ data/raw/*.csv  →  src/cleaning.py  →  src/unit_economics.py  →  data/proc
 ## Ask the data
 
 The chat works without an API key: a small parser matches the question to a fixed calculation and declines if it meets a word it does not know. If you set `ANTHROPIC_API_KEY` (as an environment variable or a Streamlit secret), questions the parser cannot read go to Claude, which only chooses the calculation. It receives the question text but no order data, and never writes a number. API calls are billed to your key, so set a spending limit before making the app public.
+
+## Sources
+
+The nine files in `data/raw` were supplied by the challenge organisers. Business definitions come from their `questions.md` and `cost_sheet.json`. Libraries: Pandas, NumPy, SciPy, scikit-learn, Plotly, Streamlit, Matplotlib and ReportLab. AI use is described in [docs/AI_USAGE.md](docs/AI_USAGE.md).
 
 ## Limits
 

@@ -12,6 +12,8 @@ A later review of the rewritten version found more of the same kind, even though
 
 **3. The recommendation rule was too literal.** The first rule paused any city with an estimate below zero. That paused Mumbai because of an estimated loss of about ₹0.06 lakh, when the uncertainty was about ±₹0.31 lakh. The rule now pauses a city only if its whole 95% range is below zero, and the memo states that Mumbai is close to break-even.
 
+**4. The first memo missed a cost question.** It followed the brief's formula, 22% × (GMV − discount), without saying what that implies: Zippto carries only 22% of each discount. A later review asked who pays the rest. If Zippto does, the plan falls from ₹0.69 lakh to −₹0.81 lakh and Mumbai should be paused too. The formula is unchanged, because the brief sets it, but the memo now states the risk.
+
 ### How results were checked
 
 - All 12 answers are calculated in SQL and again in Pandas with separately written code. The automated tests fail if any answer differs.
