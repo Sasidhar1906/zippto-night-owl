@@ -34,5 +34,10 @@ def percent(value, decimals=2):
     return f"{value:.{decimals}f}%"
 
 
+def name_list(names):
+    """["A", "B", "C"] -> "A, B and C"."""
+    return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+
+
 def p_text(p):
     return "p < 0.001" if p < 0.001 else f"p = {p:.3f}"

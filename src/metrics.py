@@ -1,7 +1,7 @@
 """Business metrics on any slice of the clean orders. The dashboard and the assistant both use these."""
 import pandas as pd
 
-from src.config import BAND_NAMES, CITIES
+from src.config import BAND_NAMES, CITIES, GOODS_MARGIN
 
 
 def filter_orders(orders, cities=None, weeks=None, bands=None, groups=None, period=None):
@@ -49,6 +49,17 @@ def night_repeat_rate(orders):
     counts = orders.loc[orders["period"] == "night", "customer_id"].value_counts()
     counts = counts[counts > 0]
     return 100 * (counts >= 2).mean() if len(counts) else None
+
+
+def promo_comparison(night_orders):
+    """Night orders with and without the NIGHT15 discount."""
+    used = night_orders["discount"].gt(0).map({True: "With NIGHT15", False: "Without a discount"})
+    t = summary(night_orders, used)
+    t["share_pct"] = 100 * t["orders"] / t["orders"].sum()
+    t["discount_per_order"] = t["discount"] / t["orders"]
+    t["before_store_per_order"] = (t["contribution"] + t["store_cost"]) / t["orders"]
+    t["full_discount_per_order"] = t["before_store_per_order"] - (1 - GOODS_MARGIN) * t["discount_per_order"]
+    return t
 
 
 def margin_steps(orders):

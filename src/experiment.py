@@ -7,6 +7,7 @@ import pandas as pd
 from scipy import stats
 
 from src.config import CONTROL, FREE, LAUNCH, LAUNCH_WEEK, LAST_WEEK
+from src.formatting import p_text
 
 
 def compare_means(free, control):
@@ -139,6 +140,45 @@ def tenure_adjusted(users):
             total += len(part) * (free["night_orders"].mean() - control["night_orders"].mean())
             weight += len(part)
     return total / weight
+
+
+def could_it_be_wrong(orders, users, effects, weekly):
+    """Each way the main result could mislead, what the data says about it, and how worried to be."""
+    night = orders[(orders["period"] == "night") & (orders["since_launch"] == 1)]
+    free, control = (night[night["experiment_group"] == g] for g in (FREE, CONTROL))
+    main, tests = effects.iloc[0], len(effects)
+    signup = check_randomisation(users).iloc[-1]
+    adjusted = tenure_adjusted(users)
+    paid = [100 * (g["delivery_fee"] > 0).mean() for g in (free, control)]
+    promo = [100 * (g["discount"] > 0).mean() for g in (free, control)]
+    on_time = [100 * g["on_time"].mean() for g in (free, control)]
+    # If extra free orders slowed the stores down, busy store-nights would deliver late more often.
+    store_nights = night.groupby(["store_id", "order_date"], observed=True).agg(orders=("order_id", "count"), on_time=("on_time", "mean"))
+    crowding = store_nights["orders"].corr(store_nights["on_time"])
+    first, last = weekly["lift_pct"].iloc[0], weekly["lift_pct"].iloc[-1]
+    ruled_out = lambda ok: "Unlikely" if ok else "Possible"
+    rows = [
+        ("Was it luck?", ruled_out(main["p_value"] * tests < 0.05),
+         f"{p_text(main['p_value'])}, and the lift is between {main['lift_low']:.0f}% and {main['lift_high']:.0f}% (95% range). "
+         f"It stays significant after a strict correction for looking at {tests} measures."),
+        ("Were the groups different from the start?", ruled_out(abs(signup["std_difference"]) < 0.1 and abs(adjusted / main["difference"] - 1) < 0.1),
+         f"Size, city and past orders match. Sign-up date differs by {abs(signup['free'] - signup['control']):.0f} days, and adjusting for it "
+         f"gives {adjusted:+.4f} orders per user instead of {main['difference']:+.4f}."),
+        ("Did people get the wrong offer?", ruled_out(paid[0] == 0 and paid[1] == 100),
+         f"{paid[1]:.0f}% of control night orders paid the fee, and {paid[0]:.0f}% of free-delivery ones did."),
+        ("Did something else differ between the groups?", ruled_out(abs(promo[0] - promo[1]) < 2 and abs(on_time[0] - on_time[1]) < 2),
+         f"The NIGHT15 discount was used on {promo[0]:.1f}% of free-delivery orders and {promo[1]:.1f}% of control orders. "
+         f"On-time delivery was {on_time[0]:.1f}% and {on_time[1]:.1f}%."),
+        ("Did one group affect the other?", "Cannot rule out",
+         f"Both groups share stores and riders, and people in one home may be in different groups. Busy store-nights were not later than quiet ones "
+         f"(correlation {crowding + 0.0:.2f}), so there is no sign of crowding, but this design cannot prove it."),
+        ("Is the average still true today?", "Real limit",
+         f"No. The lift fell from {first:.0f}% in the first week to about {abs(round(last)):.0f}% in the eighth. "
+         f"The {main['lift_pct']:.2f}% describes the eight weeks together. It is not a forecast."),
+        ("Would it hold at another time or place?", "Real limit",
+         "Unknown. The data covers eight weeks in four cities, so another season or city needs its own test."),
+    ]
+    return pd.DataFrame(rows, columns=["question", "worry", "evidence"])
 
 
 def subsidy_cost(users):

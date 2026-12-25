@@ -1,5 +1,6 @@
 """The CFO memo. The dashboard page and the PDF both use this text, and every number is read from the data."""
 from src import behaviour, decision, experiment, metrics
+from src.config import GOODS_MARGIN
 from src.formatting import percent, rupees, rupees_short
 
 
@@ -11,7 +12,10 @@ def key_facts(orders, store_nights, users, effects):
     weekly, fade = experiment.weekly_effect(orders, users)
     plan = decision.recommend(scenarios)
     plan_refunds = scenarios.loc[plan["keep"], "refunds_if_all_pay"].sum()
+    full = decision.if_zippto_pays_full_discount(users, store_nights)
     return {"night": night, "day": day, "scenarios": scenarios, "plan": plan, "plan_refunds": plan_refunds,
+            "full_discount": full, "full_discount_rule": decision.recommend(full),
+            "plan_full_discount": full.loc[plan["keep"], "fee_for_all"].sum(),
             "weekly": weekly, "fade": fade, "subsidy": experiment.subsidy_cost(users),
             "habit": behaviour.day_order_change(users), "lift": effects.loc["Night orders per assigned user"],
             "conversion": effects.loc["Conversion: users with a night order"],
@@ -26,6 +30,7 @@ def build_memo(f):
     first, last = f["weekly"].iloc[0], f["weekly"].iloc[-1]
     gap, main = f["habit"]["gap"], f["lift"]
     weakest = cities.loc[plan["keep"], "fee_for_all"].idxmin()
+    also_paused = [city for city in plan["keep"] if city not in f["full_discount_rule"]["keep"]]
     volumes = ", ".join(f"{city} {row['orders_per_store_night']:.0f}" for city, row in cities.iterrows())
     return {
         "title": "Midnight to 4 AM delivery: modify it, do not expand it",
@@ -50,13 +55,18 @@ def build_memo(f):
         ],
         "risks": [
             f"{weakest} is close to break-even under this plan and could land on either side.",
+            f"The agreed cost formula charges Zippto only {100 * GOODS_MARGIN:.0f}% of each discount. If Zippto pays all of it, the plan's result changes from "
+            f"{rupees_short(plan['plan'])} to {rupees_short(f['plan_full_discount'])}"
+            + (f", and {' and '.join(also_paused)} should be paused too." if also_paused else "."),
             f"Refunds are not in these margins, following the agreed cost formula. Under this plan they would come "
-            f"to about {rupees_short(f['plan_refunds'])}. If refunded goods cannot be resold, the plan still loses money, though far less than today.",
+            f"to about {rupees_short(f['plan_refunds'])}. If refunded goods cannot be resold, the plan ends at "
+            f"{rupees_short(plan['plan'] - f['plan_refunds'])}, still far better than today.",
             "The plan assumes that pausing a city saves its full store cost and that its night customers keep ordering by day.",
             "The evidence covers eight weeks. Other seasons may differ.",
         ],
         "actions": [
             f"End the free-delivery offer and charge ₹{f['fee']:.0f} on every night order.",
+            "Confirm who pays for the NIGHT15 discount, then test nights without it on a random half of customers.",
             f"Find out how much of the refunded value is really lost, and cut the night refund rate ({percent(night['refund_rate_pct'])}, "
             f"against {percent(f['day']['refund_rate_pct'])} by day).",
             f"Pause nights in {pause}. Compare daytime orders there for four weeks to check that customers stay.",

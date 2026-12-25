@@ -6,7 +6,7 @@ would happen if everybody paid. Everything is for the same 8 weeks (56 nights).
 import numpy as np
 import pandas as pd
 
-from src.config import CITIES, CONTROL
+from src.config import CITIES, CONTROL, GOODS_MARGIN
 
 
 def city_scenarios(users, store_nights):
@@ -29,6 +29,20 @@ def city_scenarios(users, store_nights):
             "break_even_with_fee": nights["store_cost"].mean() / per_order,
         })
     return pd.DataFrame(rows).set_index("city")
+
+
+def if_zippto_pays_full_discount(users, store_nights):
+    """The same scenarios, but with Zippto paying 100% of every discount.
+
+    The brief's formula takes 22% of (GMV - discount), so only 22% of a discount reaches Zippto's margin.
+    That is right if the seller pays the rest. If Zippto pays it, the other 78% must be subtracted too.
+    """
+    missing = 1 - GOODS_MARGIN
+    users = users.assign(night_margin=users["night_margin"] - missing * users["night_discount"])
+    cost = missing * store_nights["discount"]
+    store_nights = store_nights.assign(margin_before_store=store_nights["margin_before_store"] - cost,
+                                       contribution=store_nights["contribution"] - cost)
+    return city_scenarios(users, store_nights)
 
 
 def recommend(scenarios):

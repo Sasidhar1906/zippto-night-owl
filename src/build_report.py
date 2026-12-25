@@ -20,7 +20,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from src import experiment, forecast, metrics, pipeline, questions
-from src.config import PROCESSED, REPORTS, ROOT
+from src.config import GOODS_MARGIN, PROCESSED, REPORTS, ROOT
 from src.formatting import indian_number, p_text, rupees, rupees_short
 from src.memo import build_memo, key_facts
 
@@ -167,7 +167,13 @@ def build():
               grid([["City", "Night result", "Margin per night order", "Orders per store-night", "Break-even now", "Result if all pay", "Break-even if all pay"]] +
                    [[c, rupees_short(r["actual"]), rupees(answers[7][c]), f"{r['orders_per_store_night']:.1f}", f"{r['break_even_now']:.1f}", rupees_short(r["fee_for_all"]), f"{r['break_even_with_fee']:.1f}"] for c, r in s.iterrows()], [26, 25, 27, 25, 22, 27, 22]),
               Spacer(1, 7), grid([["Hour band", "Orders", "Average order", "Margin per order"]] + [[b, indian_number(r["orders"]), rupees(r["aov"]), rupees(r["margin_per_order"])] for b, r in bands.iterrows()], [50, 40, 42, 42]),
-              Spacer(1, 6), P(f"Charging everyone in all four cities would still lose {rupees_short(-plan['fee_only'])}, so the fee alone does not fix nights. The two quiet cities must also close at night."), PageBreak()]
+              Spacer(1, 6), P(f"Charging everyone in all four cities would still lose {rupees_short(-plan['fee_only'])}, so the fee alone does not fix nights. The two quiet cities must also close at night."),
+              KeepTogether([P("What if refunds or discounts cost more than the formula says?", H2),
+                            grid([["Everyone pays the fee", "Agreed formula", "Every refund a full loss", "Zippto pays the full discount"]] +
+                                 [[c, rupees_short(r["fee_for_all"]), rupees_short(r["fee_for_all"] - r["refunds_if_all_pay"]), rupees_short(facts["full_discount"].loc[c, "fee_for_all"])] for c, r in s.iterrows()] +
+                                 [["Recommended plan", rupees_short(plan["plan"]), rupees_short(plan["plan"] - facts["plan_refunds"]), rupees_short(facts["plan_full_discount"])]], [48, 38, 44, 44]),
+                            Spacer(1, 5), P(f"The formula takes {100 * GOODS_MARGIN:.0f}% of (GMV − discount), so it counts only {100 * GOODS_MARGIN:.0f}% of a discount as Zippto's cost. That is right if sellers pay the rest. "
+                                            f"If Zippto pays all of it, the same decision rule keeps only {' and '.join(facts['full_discount_rule']['keep'])}. The case for pausing {' and '.join(plan['pause'])} holds either way.")]), Spacer(1, 10)]
 
     # Answers
     words = questions.describe(answers)
@@ -183,7 +189,10 @@ def build():
               Spacer(1, 4), P(f"Yes. Sign-up date differs slightly, but the difference is tiny, and adjusting for it leaves the effect at {experiment.tenure_adjusted(users):+.4f} orders per user (unadjusted {facts['lift']['difference']:+.4f})."),
               P("Results", H2), grid([["Measure", "Free delivery", "Control", "95% range of difference", "Lift", "p-value"]] + [[m.replace(" (₹)", ""), show(r["free"], m), show(r["control"], m), f"{show(r['low'], m)} to {show(r['high'], m)}", f"{r['lift_pct']:+.1f}%", p_text(r["p_value"]).removeprefix("p ").removeprefix("= ")] for m, r in effects.iterrows()], [55, 23, 22, 36, 17, 21]),
               Spacer(1, 3), P("* Compares only people who ordered, so it is descriptive. The first row is the main measure. Averages use Welch's t-test; ratios use a bootstrap that resamples users.", SMALL), Spacer(1, 6), weekly,
-              P(f"The fade between the first and last two weeks is itself significant ({p_text(facts['fade']['p_value'])}). Free delivery produced about {indian_number(sub['extra_orders'])} extra orders and gave up {rupees_short(sub['margin_lost'])} of margin: {rupees(sub['cost_per_extra_order'], 0)} per extra order."), PageBreak()]
+              P(f"The fade between the first and last two weeks is itself significant ({p_text(facts['fade']['p_value'])}). Free delivery produced about {indian_number(sub['extra_orders'])} extra orders and gave up {rupees_short(sub['margin_lost'])} of margin: {rupees(sub['cost_per_extra_order'], 0)} per extra order."),
+              KeepTogether([P("Could this result be wrong?", H2), grid([["Question", "How likely?", "What the data shows"]] + experiment.could_it_be_wrong(orders, users, effects, facts["weekly"]).values.tolist(), [48, 26, 100]), Spacer(1, 5),
+                            P("Free delivery did raise night orders over these eight weeks. The weak point is assuming that the average will last. The recommendation does not assume it: "
+                              "the plan is estimated from the control group, who paid the fee throughout.")]), PageBreak()]
 
     # Bonus
     g, e, best = habit["gap"], habit["experiment"], demand["scores"].iloc[0]

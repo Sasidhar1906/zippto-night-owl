@@ -17,6 +17,12 @@ def by_city():
     return experiment.effect_by_city(ui.load_data()["users"])
 
 
+@st.cache_data(show_spinner=False)
+def doubts():
+    d = ui.load_data()
+    return experiment.could_it_be_wrong(d["orders"], d["users"], d["effects"], ui.load_facts()["weekly"])
+
+
 def render():
     ui.header("Experiment analysis", "At launch, users were randomly given free night delivery or the normal ₹25 fee. The test compares all assigned users, including those who never ordered.")
     ui.filter_note(())
@@ -75,3 +81,9 @@ def render():
         fig.update_xaxes(ticksuffix="%", title="Lift with 95% range")
         ui.chart(fig, 300)
         st.caption("The ranges overlap, so the cities cannot be ranked by lift.")
+
+    with ui.panel("Could this result be wrong?"):
+        ui.table(doubts().rename(columns={"question": "Question", "worry": "How likely?", "evidence": "What the data shows"}), text=True)
+        ui.reading("Free delivery did raise night orders over these eight weeks. The weak point is assuming that the average will last. "
+                   "The recommendation does not assume it: the plan is estimated from the control group, who paid the fee throughout.")
+        st.caption("A stronger follow-up would switch whole stores, not single users, between free and paid delivery, and run for longer.")

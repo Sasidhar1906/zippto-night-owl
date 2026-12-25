@@ -1,4 +1,5 @@
 """Paths and business definitions. Definitions come from data/raw/questions.md and cost_sheet.json."""
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -9,6 +10,7 @@ PROCESSED = ROOT / "data" / "processed"
 SQL = ROOT / "sql"
 REPORTS = ROOT / "reports"
 DB_FILE = PROCESSED / "zippto.db"
+GOODS_MARGIN = json.loads((RAW / "cost_sheet.json").read_text())["gross_margin_on_goods"]
 
 DATA_START = pd.Timestamp("2026-08-03")     # first day of week 1
 LAUNCH = pd.Timestamp("2026-09-28")         # night delivery starts, 00:00 IST, first day of week 9

@@ -28,10 +28,12 @@ def build_store_nights(orders, stores, cost_sheet):
 
     night = orders[(orders["period"] == "night") & (orders["since_launch"] == 1)]
     totals = night.groupby(["store_id", "order_date"], as_index=False).agg(
-        night_orders=("order_id", "count"), gmv=("gmv", "sum"), margin_before_store=("margin_before_store", "sum"))
+        night_orders=("order_id", "count"), gmv=("gmv", "sum"), discount=("discount", "sum"),
+        margin_before_store=("margin_before_store", "sum"))
 
     grid = grid.merge(totals, on=["store_id", "order_date"], how="left")
-    grid[["night_orders", "gmv", "margin_before_store"]] = grid[["night_orders", "gmv", "margin_before_store"]].fillna(0)
+    totals_cols = ["night_orders", "gmv", "discount", "margin_before_store"]
+    grid[totals_cols] = grid[totals_cols].fillna(0)
     grid["night_orders"] = grid["night_orders"].astype(int)
     grid["store_cost"] = cost_sheet["night_store_cost_per_store_per_night_inr"]
     grid["contribution"] = grid["margin_before_store"] - grid["store_cost"]
@@ -58,9 +60,10 @@ def build_customer_summary(orders, customers, assignment):
     for name, part in parts.items():
         totals = part.groupby("customer_id").agg(
             **{f"{name}_orders": ("order_id", "count"), f"{name}_gmv": ("gmv", "sum"),
-               f"{name}_margin": ("margin_before_store", "sum"), f"{name}_refunds": ("refund_amount", "sum")})
+               f"{name}_margin": ("margin_before_store", "sum"), f"{name}_refunds": ("refund_amount", "sum"),
+               f"{name}_discount": ("discount", "sum")})
         users = users.merge(totals, on="customer_id", how="left")
-    number_cols = [c for c in users if c.endswith(("_orders", "_gmv", "_margin", "_refunds"))]
+    number_cols = [c for c in users if c.endswith(("_orders", "_gmv", "_margin", "_refunds", "_discount"))]
     users[number_cols] = users[number_cols].fillna(0)
     order_cols = [c for c in users if c.endswith("_orders")]
     users[order_cols] = users[order_cols].astype(int)

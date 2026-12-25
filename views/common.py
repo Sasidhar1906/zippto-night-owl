@@ -47,31 +47,41 @@ def sidebar_filters():
         cities = st.multiselect("City", CITIES, placeholder="All cities", key="f_city")
         weeks = st.slider("Weeks", 1, LAST_WEEK, (LAUNCH_WEEK, LAST_WEEK), key="f_weeks",
                           help="Night delivery launched in week 9. The report's numbers use weeks 9 to 16.")
+        period = st.radio("Time of day", ["All", "Night", "Day"], horizontal=True, key="f_period", help="Night is 00:00 to 04:00.")
         bands = st.multiselect("Hour band", BAND_NAMES, placeholder="All hours", key="f_band")
         groups = st.multiselect("Experiment group", [FREE, CONTROL], format_func=GROUP_NAMES.get,
                                 placeholder="Both groups", key="f_group")
         st.button("Reset filters", on_click=reset_filters, width="stretch")
-    st.session_state["filters"] = {"cities": cities or None, "weeks": weeks, "bands": bands or None, "groups": groups or None}
+    st.session_state["filters"] = {"cities": cities or None, "weeks": weeks, "bands": bands or None, "groups": groups or None,
+                                   "period": None if period == "All" else period.lower()}
 
 
 def reset_filters():
-    st.session_state.update(f_city=[], f_weeks=(LAUNCH_WEEK, LAST_WEEK), f_band=[], f_group=[])
+    st.session_state.update(f_city=[], f_weeks=(LAUNCH_WEEK, LAST_WEEK), f_period="All", f_band=[], f_group=[])
 
 
-def filtered_orders(use=("cities", "weeks", "bands", "groups"), period=None):
-    """Orders after the sidebar filters named in `use`. Stops the page politely if nothing is left."""
+ALL_FILTERS = ("cities", "weeks", "period", "bands", "groups")
+
+
+def chosen_period():
+    """The sidebar's Night or Day choice, or None for all orders."""
+    return (st.session_state.get("filters") or {}).get("period")
+
+
+def filtered_orders(use=ALL_FILTERS, period=None):
+    """Orders after the sidebar filters named in `use`. A page can fix the period itself. Stops politely if nothing is left."""
     chosen = st.session_state.get("filters") or {"weeks": (LAUNCH_WEEK, LAST_WEEK)}
-    rows = metrics.filter_orders(load_data()["orders"], **{k: chosen.get(k) for k in use}, period=period)
+    rows = metrics.filter_orders(load_data()["orders"], **{**{k: chosen.get(k) for k in use}, "period": period or (chosen.get("period") if "period" in use else None)})
     if rows.empty:
         st.info(f"No {period + ' ' if period else ''}orders match these filters. Night delivery started in week 9 and runs from 00:00 to 04:00. "
-                "Widen the weeks or hour bands in the sidebar.")
+                "Change the weeks, time of day or hour bands in the sidebar.")
         st.stop()
     return rows
 
 
-def filter_note(use=("cities", "weeks", "bands", "groups")):
+def filter_note(use=ALL_FILTERS):
     chosen = st.session_state.get("filters") or {}
-    names = {"cities": "city", "weeks": "week", "bands": "hour band", "groups": "experiment group"}
+    names = {"cities": "city", "weeks": "week", "period": "time of day", "bands": "hour band", "groups": "experiment group"}
     active_but_unused = [names[k] for k in names if k not in use and chosen.get(k) and
                          not (k == "weeks" and chosen[k] == (LAUNCH_WEEK, LAST_WEEK))]
     if active_but_unused:
