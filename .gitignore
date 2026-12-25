@@ -1,0 +1,9 @@
+# Private notes and secrets
+private/
+.streamlit/secrets.toml
+.env
+# Rebuilt by python -m src.pipeline (too large for GitHub to like)
+data/processed/zippto.db
+__pycache__/
+.pytest_cache/
+.venv/

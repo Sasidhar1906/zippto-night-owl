@@ -1,0 +1,5 @@
+# Needed to rebuild the PDF report and run the tests
+-r requirements.txt
+matplotlib==3.11.2
+reportlab==5.2.0
+pytest==9.2.0

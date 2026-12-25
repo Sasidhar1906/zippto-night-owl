@@ -1,0 +1,14 @@
+check,result,detail
+Every city spelling is recognised,Pass,0 unmapped
+Order city matches the store's city,Pass,0 mismatches
+UTC rows are exactly the legacy_pos rows,Pass,"102,224 UTC rows"
+Copies of the same order agree with each other,Pass,0 conflicting pairs
+Every refund belongs to one delivered order,Pass,"10,005 refunds"
+No refund is larger than its order,Pass,0 larger
+No missing values in delivered orders,Pass,7 columns checked
+Amounts are valid,Pass,"GMV above 0, discount between 0 and GMV"
+Every customer has one experiment group,Pass,"42,000 assigned users"
+Dates fall inside the 16 weeks,Pass,03 Aug to 22 Nov 2026
+No night orders before launch,Pass,0 found. Wrong time zones would show up here
+Night orders come only from night stores,Pass,0 from other stores
+Every raw row is accounted for,Pass,"340,249 raw - 23,268 removed = 316,981 delivered"

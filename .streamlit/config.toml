@@ -1,0 +1,19 @@
+[theme]
+base = "light"
+primaryColor = "#4F46E5"
+backgroundColor = "#F5F7FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1B2540"
+borderColor = "#E1E6EE"
+baseRadius = "0.6rem"
+font = "Manrope:https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap, sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#111C3A"
+secondaryBackgroundColor = "#1D2A50"
+textColor = "#DCE3F3"
+borderColor = "#2C3B66"
+primaryColor = "#818CF8"
+
+[browser]
+gatherUsageStats = false

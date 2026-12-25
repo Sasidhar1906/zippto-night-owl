@@ -1,0 +1,8 @@
+issue,rows_affected,correction,rows_before,rows_after
+Inconsistent city names,102359,Mapped 13 spellings to 4 cities,340249,340249
+UTC timestamps mixed with IST,102224,"Added 5 h 30 min to rows ending in Z (17,710 would sit in the wrong night/day group)",340249,340249
+Duplicate order rows,3702,Kept one row per order_id,340249,336547
+Test orders,900,Removed rows flagged is_test,336547,335647
+Refunds stored as negative rows,10005,"Moved the amount onto the original order, so it keeps the order's hour and week",335647,325642
+Cancelled orders,8661,"Excluded: never delivered, so no sale or delivery time",325642,316981
+Empty promo_code,259991,Kept: an empty value means no promo was used,316981,316981

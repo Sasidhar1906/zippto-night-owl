@@ -1,0 +1,10 @@
+# Needed to run the dashboard
+pandas==3.1.2
+numpy==2.5.5
+pyarrow==26.0.1
+scipy==1.18.1
+scikit-learn==1.10.0
+streamlit==1.69.0
+plotly==7.3.0
+# Only used if an ANTHROPIC_API_KEY is set (Ask the data)
+anthropic==2.25.0
