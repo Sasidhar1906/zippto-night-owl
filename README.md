@@ -2,8 +2,9 @@
 
 Zippto, a 10-minute grocery app, launched midnight to 4 AM delivery in four cities and gave a random half of its users free delivery. The CFO says nights burn cash. The Growth team says they build habits. This project cleans about 340,000 raw orders and settles the question.
 
-**Dashboard:** _add the Streamlit link here after deploying_
-**Report:** [reports/final_report.pdf](reports/final_report.pdf) (page 1 is the CFO memo) · **Answers with SQL:** [reports/answer_table.md](reports/answer_table.md)
+- **Dashboard:** _add the Streamlit link here after deploying_
+- **Report:** [reports/final_report.pdf](reports/final_report.pdf) (page 1 is the CFO memo)
+- **Answers with SQL:** [reports/answer_table.md](reports/answer_table.md)
 
 ## The answer
 
