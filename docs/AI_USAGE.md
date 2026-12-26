@@ -1,6 +1,8 @@
-### Where AI helped
+### Who did what
 
-Claude (Anthropic) was used throughout: to write most of the code, SQL, dashboard and first drafts of the report text, and to suggest statistical tests. The analyst chose the scope and requirements, and is responsible for the result.
+**My part:** I set the requirements and rules: basic SQL only, simple commented code, raw data left unchanged, and no hardcoded or invented numbers. I rejected the first dashboard design as too basic, had the first version scrapped and rebuilt from a more detailed brief, and asked for repeated checks of the code and logic. I approved the final round of improvements and am responsible for the result.
+
+**Claude's part:** Claude (Anthropic) wrote most of the code, SQL, dashboard, tests and first drafts of the report text. It also suggested the statistical tests and ran the checks listed below.
 
 ### Mistakes AI made in this project, and how they were found
 
